@@ -1,0 +1,112 @@
+{
+  "version": 7,
+  "name": "GitCraft",
+  "request": "GitCraft\n\nCreate a software tool that can push and pull projects to my pc from github, this will need to include a way to select file destination on PC  and github location / address etc do research on all fields required\n\ni want it to be user friendly where you have a list of projects on the left like a menu with a + to add projects and they show by name \n\na window on the right that allows you to setup by filling out required fields and test connection \n\nsoftware and information should be designed and stored like a local app projects stored on PC from GITHUB will remain in destinated folder and remain no matter if the project is deleted in app",
+  "target": {
+    "kind": "none"
+  },
+  "stack": "Rust + egui (eframe)",
+  "status": "ready",
+  "note": "Ready: all 2 checks pass.",
+  "created_ms": 1797721460037,
+  "updated_ms": 1797730490360,
+  "checks": [
+    {
+      "round": 1,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "Build succeeded.",
+      "artifacts": [],
+      "at_ms": 1797722117986
+    },
+    {
+      "round": 1,
+      "check": "app-screenshot",
+      "passed": true,
+      "similarity": null,
+      "note": "The program starts and draws (3600×2340).",
+      "artifacts": [
+        "checks\\round-0\\screenshot.png"
+      ],
+      "at_ms": 1797722121066
+    },
+    {
+      "round": 2,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "Build succeeded.",
+      "artifacts": [],
+      "at_ms": 1797725270707
+    },
+    {
+      "round": 2,
+      "check": "app-screenshot",
+      "passed": true,
+      "similarity": null,
+      "note": "The program starts and draws (3600×2340).",
+      "artifacts": [
+        "checks\\round-0\\screenshot.png"
+      ],
+      "at_ms": 1797725273237
+    },
+    {
+      "round": 3,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "Build succeeded.",
+      "artifacts": [],
+      "at_ms": 1797727667181
+    },
+    {
+      "round": 3,
+      "check": "app-screenshot",
+      "passed": true,
+      "similarity": null,
+      "note": "The program starts and draws (3600×2340).",
+      "artifacts": [
+        "checks\\round-0\\screenshot.png"
+      ],
+      "at_ms": 1797727670556
+    },
+    {
+      "round": 4,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "Build succeeded.",
+      "artifacts": [],
+      "at_ms": 1797730469389
+    },
+    {
+      "round": 4,
+      "check": "app-screenshot",
+      "passed": true,
+      "similarity": null,
+      "note": "The program starts and draws (1200×780).",
+      "artifacts": [
+        "checks\\round-0\\screenshot.png"
+      ],
+      "at_ms": 1797730472543
+    }
+  ],
+  "agent_session": "8dc194fc-693d-4992-8360-91e9052f88aa",
+  "agent_session_by": "claude-code",
+  "agent_session_deep": false,
+  "capture_deep": false,
+  "allowed_actions": [],
+  "last_reply": "Now the replacements across the source files.Now the storage folder, with a one-time carry-over from the old name:Now remove an old-name install when GitCraft is installed:Only the deliberate carry-over references to the old name remain. Building now:The rename is in. The build is failing, but not because of my changes: this computer's C++ build tools can't find one of their standard library files. I'm looking into that.It has everything. I'll test the build with those libraries pointed to:Both builds succeed. Next I'll make the installer under its new name, then take pictures of the app and the installer:Both pictures show GitCraft. Now I'll confirm the program file carries the new name, then run Craft Anything's check:I renamed the app to GitCraft everywhere, and it builds and passes Craft Anything's check. The new name now shows in the window title, the sidebar, the welcome screen, the help text, the Windows file details and all installer screens. The new installer is called GitCraft-Setup.exe and is in the app's \"dist\" folder. I removed the old-name installer from that folder.\n\nI could only change files inside the app folder, so the \"Run Install Here\" folder still has the old GitHub-EZ-Connect-Setup.exe. Copy the new GitCraft-Setup.exe into it yourself and delete the old one.\n\nIf this computer still has saved projects or GitHub sign-ins from the old name, GitCraft copies them over the first time it opens and leaves the originals where they are. If you had the old version installed, the new installer removes its program, shortcuts and Windows entries, so you don't end up with two copies. Your project folders are never touched. I haven't been able to try either of those on a real old install, because this computer doesn't have one.\n\nThe build first failed because Visual Studio on this computer is missing a standard set of files it needs to put the program together. I added a setting that uses a backup copy of those files that is already installed. To fix it properly, open the Visual Studio Installer, choose Modify, and add \"MSVC Build Tools for x64/x86\". Git is installed here, so pulling and pushing will work.\n\nA good next step: run GitCraft-Setup.exe once on this computer and tell me if anything still shows the old name.",
+  "asset_budget_usd": 5.0,
+  "generate_assets": false,
+  "approvals": {
+    "web": "allow",
+    "commands": "allow",
+    "outside_files": "allow",
+    "publish": "allow",
+    "delete_outside": "allow",
+    "system": "allow",
+    "other_tools": "allow"
+  }
+}

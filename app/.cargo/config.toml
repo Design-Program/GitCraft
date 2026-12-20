@@ -1,0 +1,11 @@
+# This PC's Visual Studio 2026 install has only the "OneCore" copy of the
+# 64-bit C/C++ runtime libraries (lib\onecore\x64); the regular lib\x64 folder
+# is missing, so linking fails with "cannot open file 'msvcrt.lib'".
+# Pointing the linker at the OneCore copy fixes that. On a PC with the regular
+# libraries installed (or when LIB is already set, as in a Developer Prompt)
+# this changes nothing: the linker searches the regular folder first and an
+# existing LIB is not overridden.
+# Proper fix: Visual Studio Installer > Modify > Individual components >
+# "MSVC Build Tools for x64/x86 (Latest)".
+[env]
+LIB = "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\lib\\onecore\\x64"
