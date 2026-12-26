@@ -52,6 +52,7 @@ pub struct SetupApp {
     desktop: bool,
     autostart: bool,
     launch_after: bool,
+    open_guide_after: bool,
     remove_settings: bool,
     existing: Option<PathBuf>,
     steps: Vec<String>,
@@ -62,7 +63,7 @@ pub struct SetupApp {
     preview: bool,
 }
 
-const INSTALL_STEPS: f32 = 7.0;
+const INSTALL_STEPS: f32 = 8.0;
 
 pub fn run(mode: Mode, shot: Option<PathBuf>, preview_page: &str) -> eframe::Result<()> {
     let mut viewport = egui::ViewportBuilder::default()
@@ -111,7 +112,12 @@ pub fn run(mode: Mode, shot: Option<PathBuf>, preview_page: &str) -> eframe::Res
         Box::new(move |cc| {
             setup_style(&cc.egui_ctx);
             let existing = if preview { None } else { install::existing_install() };
-            let dir = existing.clone().unwrap_or_else(install::default_dir).display().to_string();
+            // Pictures (previews) show a sample path rather than this PC's user name.
+            let dir = if preview {
+                r"C:\Users\you\AppData\Local\Programs\GitCraft".to_string()
+            } else {
+                existing.clone().unwrap_or_else(install::default_dir).display().to_string()
+            };
             let mut app = SetupApp {
                 page,
                 dir,
@@ -119,6 +125,7 @@ pub fn run(mode: Mode, shot: Option<PathBuf>, preview_page: &str) -> eframe::Res
                 desktop: true,
                 autostart: false,
                 launch_after: true,
+                open_guide_after: false,
                 remove_settings: false,
                 existing,
                 steps: Vec::new(),
@@ -132,6 +139,7 @@ pub fn run(mode: Mode, shot: Option<PathBuf>, preview_page: &str) -> eframe::Res
                 app.steps = vec![
                     "Creating the program folder".into(),
                     "Copying GitCraft".into(),
+                    "Adding the how-to guide".into(),
                     "Adding it to the Start menu".into(),
                     "Putting an icon on the desktop".into(),
                 ];
@@ -247,6 +255,17 @@ impl eframe::App for SetupApp {
                     match self.page {
                         Page::Done => {
                             if ui.add(big_button("Finish", Some(GREEN))).clicked() {
+                                if self.open_guide_after {
+                                    let installed = self
+                                        .installed
+                                        .as_ref()
+                                        .map(|exe| exe.with_file_name(crate::guide::PDF_NAME))
+                                        .filter(|p| p.exists());
+                                    let _ = match installed {
+                                        Some(p) => crate::guide::open_file(&p),
+                                        None => crate::guide::open().map(|_| ()),
+                                    };
+                                }
                                 if self.launch_after {
                                     if let Some(exe) = &self.installed {
                                         install::launch(exe);
@@ -465,7 +484,7 @@ impl SetupApp {
             Page::Options => {
                 p(ui, "Choose the extras you'd like, then click Next.");
                 ui.add_space(8.0);
-                option(ui, &mut self.start_menu, "Add to the Start menu", "Find GitCraft under Start > All apps.");
+                option(ui, &mut self.start_menu, "Add to the Start menu", "Find GitCraft and its how-to guide under Start > All apps.");
                 option(ui, &mut self.desktop, "Create a desktop icon", "A shortcut on your desktop to open it with a double-click.");
                 option(
                     ui,
@@ -488,6 +507,7 @@ impl SetupApp {
                         summary(ui, "Start menu", yes_no(self.start_menu));
                         summary(ui, "Desktop icon", yes_no(self.desktop));
                         summary(ui, "Start with Windows", yes_no(self.autostart));
+                        summary(ui, "How-to guide", "Included (PDF, also opens from the app's Help button)");
                     });
             }
             Page::Working | Page::UWorking => {
@@ -517,6 +537,7 @@ impl SetupApp {
                 p(ui, "To remove it later, use Settings > Apps > Installed apps.");
                 ui.add_space(10.0);
                 ui.checkbox(&mut self.launch_after, RichText::new("Open GitCraft now").color(TEXT));
+                ui.checkbox(&mut self.open_guide_after, RichText::new("Open the how-to guide").color(TEXT));
             }
             Page::Failed => {
                 note(ui, RED, &self.error);

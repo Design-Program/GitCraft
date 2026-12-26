@@ -2,6 +2,7 @@
 
 mod app;
 mod git;
+mod guide;
 mod install;
 mod logo;
 mod setup;

@@ -83,13 +83,26 @@ fn powershell(script: &str) -> Result<String, String> {
 /// Creates a Windows shortcut (.lnk) to `exe` at `link`.
 pub fn make_shortcut(link: &Path, exe: &Path) -> Result<(), String> {
     let dir = exe.parent().unwrap_or(Path::new("."));
+    let is_program = exe
+        .extension()
+        .map(|e| e.eq_ignore_ascii_case("exe"))
+        .unwrap_or(false);
+    // Programs get their own icon; documents (the how-to guide) keep their
+    // file type's icon from Windows.
+    let (icon, description) = if is_program {
+        (
+            format!("$s.IconLocation = '{},0'; ", exe.display().to_string().replace('\'', "''")),
+            "Push and pull your GitHub projects",
+        )
+    } else {
+        (String::new(), "How to use GitCraft (PDF)")
+    };
     let script = format!(
         "$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut({link}); $s.TargetPath = {exe}; \
-         $s.WorkingDirectory = {dir}; $s.IconLocation = {icon}; $s.Description = 'Push and pull your GitHub projects'; $s.Save()",
+         $s.WorkingDirectory = {dir}; {icon}$s.Description = '{description}'; $s.Save()",
         link = ps_quote(link),
         exe = ps_quote(exe),
         dir = ps_quote(dir),
-        icon = format!("'{},0'", exe.display().to_string().replace('\'', "''")),
     );
     powershell(&script).map(|_| ())
 }
@@ -152,14 +165,24 @@ pub fn install(opts: &Options, step: &mut dyn FnMut(&str)) -> Result<PathBuf, St
         })?;
     }
 
+    step("Adding the how-to guide");
+    let guide = dir.join(crate::guide::PDF_NAME);
+    // Not fatal: if the old guide is open in a PDF viewer and can't be
+    // replaced, the app's Help button writes its own copy instead.
+    let _ = crate::guide::write_to(&guide);
+
     let (programs, desktop) = shell_folders();
     let start_link = programs.join(link_name());
+    let guide_link = programs.join(crate::guide::LINK_NAME);
     let desk_link = desktop.join(link_name());
     if opts.start_menu {
         step("Adding it to the Start menu");
         make_shortcut(&start_link, &target).map_err(|e| format!("Couldn't add the Start menu shortcut: {e}"))?;
+        // The guide's own shortcut is a nice extra; the app's Help button works without it.
+        let _ = make_shortcut(&guide_link, &guide);
     } else {
         let _ = std::fs::remove_file(&start_link);
+        let _ = std::fs::remove_file(&guide_link);
     }
     if opts.desktop {
         step("Putting an icon on the desktop");
@@ -255,6 +278,7 @@ pub fn uninstall(remove_settings: bool, step: &mut dyn FnMut(&str)) -> Result<()
     step("Removing shortcuts");
     let (programs, desktop) = shell_folders();
     let _ = std::fs::remove_file(programs.join(link_name()));
+    let _ = std::fs::remove_file(programs.join(crate::guide::LINK_NAME));
     let _ = std::fs::remove_file(desktop.join(link_name()));
 
     #[cfg(windows)]
@@ -280,6 +304,8 @@ pub fn uninstall(remove_settings: bool, step: &mut dyn FnMut(&str)) -> Result<()
     step("Removing the program");
     let me = std::env::current_exe().map_err(|e| e.to_string())?;
     let dir = me.parent().map(Path::to_path_buf).unwrap_or_default();
+    // The how-to guide that Setup put next to the program.
+    let _ = std::fs::remove_file(dir.join(crate::guide::PDF_NAME));
     // Only delete the program itself, and the folder if it ends up empty.
     let script = format!(
         "ping -n 3 127.0.0.1 >nul & del /f /q \"{}\" & rmdir \"{}\"",

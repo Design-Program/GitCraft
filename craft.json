@@ -9,7 +9,7 @@
   "status": "ready",
   "note": "Ready: all 2 checks pass.",
   "created_ms": 1797721460037,
-  "updated_ms": 1797730490360,
+  "updated_ms": 1798308801758,
   "checks": [
     {
       "round": 1,
@@ -90,6 +90,66 @@
         "checks\\round-0\\screenshot.png"
       ],
       "at_ms": 1797730472543
+    },
+    {
+      "round": 5,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "Build succeeded.",
+      "artifacts": [],
+      "at_ms": 1798307526169
+    },
+    {
+      "round": 5,
+      "check": "app-screenshot",
+      "passed": true,
+      "similarity": null,
+      "note": "The program starts and draws (1200×780).",
+      "artifacts": [
+        "checks\\round-0\\screenshot.png"
+      ],
+      "at_ms": 1798307527917
+    },
+    {
+      "round": 6,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "Build succeeded.",
+      "artifacts": [],
+      "at_ms": 1798308228390
+    },
+    {
+      "round": 6,
+      "check": "app-screenshot",
+      "passed": true,
+      "similarity": null,
+      "note": "The program starts and draws (1200×780).",
+      "artifacts": [
+        "checks\\round-0\\screenshot.png"
+      ],
+      "at_ms": 1798308230064
+    },
+    {
+      "round": 7,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "Build succeeded.",
+      "artifacts": [],
+      "at_ms": 1798308788960
+    },
+    {
+      "round": 7,
+      "check": "app-screenshot",
+      "passed": true,
+      "similarity": null,
+      "note": "The program starts and draws (1200×780).",
+      "artifacts": [
+        "checks\\round-0\\screenshot.png"
+      ],
+      "at_ms": 1798308790661
     }
   ],
   "agent_session": "8dc194fc-693d-4992-8360-91e9052f88aa",
@@ -97,7 +157,7 @@
   "agent_session_deep": false,
   "capture_deep": false,
   "allowed_actions": [],
-  "last_reply": "Now the replacements across the source files.Now the storage folder, with a one-time carry-over from the old name:Now remove an old-name install when GitCraft is installed:Only the deliberate carry-over references to the old name remain. Building now:The rename is in. The build is failing, but not because of my changes: this computer's C++ build tools can't find one of their standard library files. I'm looking into that.It has everything. I'll test the build with those libraries pointed to:Both builds succeed. Next I'll make the installer under its new name, then take pictures of the app and the installer:Both pictures show GitCraft. Now I'll confirm the program file carries the new name, then run Craft Anything's check:I renamed the app to GitCraft everywhere, and it builds and passes Craft Anything's check. The new name now shows in the window title, the sidebar, the welcome screen, the help text, the Windows file details and all installer screens. The new installer is called GitCraft-Setup.exe and is in the app's \"dist\" folder. I removed the old-name installer from that folder.\n\nI could only change files inside the app folder, so the \"Run Install Here\" folder still has the old GitHub-EZ-Connect-Setup.exe. Copy the new GitCraft-Setup.exe into it yourself and delete the old one.\n\nIf this computer still has saved projects or GitHub sign-ins from the old name, GitCraft copies them over the first time it opens and leaves the originals where they are. If you had the old version installed, the new installer removes its program, shortcuts and Windows entries, so you don't end up with two copies. Your project folders are never touched. I haven't been able to try either of those on a real old install, because this computer doesn't have one.\n\nThe build first failed because Visual Studio on this computer is missing a standard set of files it needs to put the program together. I added a setting that uses a backup copy of those files that is already installed. To fix it properly, open the Visual Studio Installer, choose Modify, and add \"MSVC Build Tools for x64/x86\". Git is installed here, so pulling and pushing will work.\n\nA good next step: run GitCraft-Setup.exe once on this computer and tell me if anything still shows the old name.",
+  "last_reply": "I'll put the guide inside the program file so it's always there. The installer will place it next to the app with a Start menu shortcut, and a new Help button in the app will open it. First, the sidebar and welcome-screen code:Now the guide module that holds and opens the PDF:Now the app side: a \"How-to guide\" action, a sidebar button, a welcome-screen link, and the F1 key.Now the installer: write the guide next to the program, add a Start menu shortcut to it, and remove both on uninstall.If the guide is open in a PDF viewer during an update, writing it could fail. I'll make that step non-fatal, since the app can fall back to its own copy.When Setup opens the guide at the end, it should open the copy it just installed. I'll split out a helper for opening a specific file:The program file is locked, so something is running it. I'll check what:You have GitCraft open from the build folder, so I'll leave it running and use the test build instead. First I'll check the new code compiles:It compiles. Next I'll let the PDF script use a chosen program file, then update the guide text to mention the new Help button and the installed copy:Now the guide text:That failed without changing anything, because `R` is a built-in PowerShell alias. I'll make the edits with the editor instead:Now fresh pictures with the new button, using the test build, and a new PDF:The button shows on both screens, and the installer page mentions the guide. Now I'll rebuild so the program carries the new PDF, run the guide's tests, and check the installer's last page:Thanks for closing the app. I can now build the final release version directly and refresh the installer:The installer now carries the guide. Two guide pages got extra text, so I'll check they still fit:Both pages fit. One thing I noticed: the installer picture shows your real Windows user folder name. I'll make preview pictures use a neutral sample path instead:The how-to guide is now built into GitCraft, and the build passes Craft Anything's check. You can open it with the new \"? How-to guide\" button at the bottom left, the F1 key, or a \"Read the how-to guide\" link on the welcome screen. Setup now installs the guide next to the program, adds \"GitCraft How-To Guide\" to the Start menu, offers \"Open the how-to guide\" on its last page, and removes the guide on uninstall. If the installed copy is ever missing, the button saves a fresh copy and opens that.\n\nI haven't run a real install on your PC or clicked the button, because both would change your system or open windows on your screen. I checked that the guide is inside the new installer, ran tests on the code that saves the guide, and updated the PDF's text and pictures to show the new button. The installer pictures also now show a sample folder instead of your Windows user name.\n\nThanks for closing the app; that let me build the final version normally. The new GitCraft-Setup.exe is in the \"dist\" folder, so copy it to \"Run Install Here\" to replace the old one.",
   "asset_budget_usd": 5.0,
   "generate_assets": false,
   "approvals": {

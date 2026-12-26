@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GitCraft — How-To Guide</title>
+<style>
+  @page { size: Letter; margin: 0.6in 0.65in 0.7in 0.65in; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1d2330; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: #12161f; line-height: 1.2; }
+  h2 { font-size: 17pt; margin: 0 0 6pt; padding-bottom: 5pt; border-bottom: 2px solid #23863a; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; }
+  p { margin: 4pt 0 6pt; }
+  .section { page-break-before: always; }
+  .keep { page-break-inside: avoid; }
+  figure { margin: 8pt 0 12pt; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #c9ced8; border-radius: 6px; display: block; }
+  figure.small img { width: 52%; margin: 0 auto; }
+  figure.mid img { width: 86%; margin: 0 auto; }
+  figcaption { font-size: 9pt; color: #5b6475; margin-top: 4pt; text-align: center; }
+  .two { display: flex; gap: 12pt; }
+  .two figure { flex: 1; }
+  ol, ul { margin: 4pt 0 8pt 0; padding-left: 18pt; }
+  li { margin: 2pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.6pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 5pt 7pt; border-bottom: 1px solid #dde1e8; }
+  th { background: #eef1f5; font-weight: 600; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .tip, .note, .warn { border-radius: 6px; padding: 7pt 10pt; margin: 8pt 0; page-break-inside: avoid; }
+  .tip  { background: #e9f6ec; border-left: 4px solid #23863a; }
+  .note { background: #eaf1fd; border-left: 4px solid #2f6fe0; }
+  .warn { background: #fdf3e4; border-left: 4px solid #c98314; }
+  .btn { display: inline-block; padding: 0 6pt; border-radius: 4px; font-weight: 600; font-size: 9.4pt; color: #fff; white-space: nowrap; }
+  .b-test { background: #3a3f4b; } .b-pull { background: #2f6fe0; } .b-push { background: #23863a; }
+  .b-branch { background: #7a45d6; } .b-merge { background: #a66a00; } .b-add { background: #23863a; }
+  table.steps td:first-child { white-space: normal; width: 20%; }
+  .req { color: #d23b3b; font-weight: 700; }
+  /* cover */
+  .cover { height: 9.4in; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+           background: linear-gradient(160deg, #2a9a47 0%, #17652c 100%); color: #fff; border-radius: 14px; }
+  .cover h1 { color: #fff; font-size: 40pt; margin: 18pt 0 4pt; }
+  .cover .sub { font-size: 15pt; opacity: .92; }
+  .cover .ver { margin-top: 36pt; font-size: 10pt; opacity: .8; }
+  .logo { width: 120px; height: 120px; border-radius: 28px; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; }
+  .toc { columns: 2; column-gap: 24pt; padding-left: 18pt; }
+  .toc li { break-inside: avoid; }
+  .tour { counter-reset: n; list-style: none; padding-left: 0; }
+  .tour li { counter-increment: n; position: relative; padding-left: 26pt; margin: 5pt 0; }
+  .tour li::before { content: counter(n); position: absolute; left: 0; top: 1pt; width: 17pt; height: 17pt; border-radius: 50%;
+                     background: #23863a; color: #fff; font-weight: 700; font-size: 9pt; text-align: center; line-height: 17pt; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="logo">
+    <svg width="78" height="78" viewBox="0 0 100 100" fill="#fff" aria-hidden="true">
+      <path d="M30 12 L52 38 H38 V88 H22 V38 H8 Z"/>
+      <path d="M70 88 L48 62 H62 V12 H78 V62 H92 Z"/>
+    </svg>
+  </div>
+  <h1>GitCraft</h1>
+  <div class="sub">How-To Guide</div>
+  <div class="sub" style="font-size:12pt;margin-top:8pt">Push and pull your GitHub projects to folders on your PC</div>
+  <div class="ver">For GitCraft 1.0.0 · Windows</div>
+</div>
+
+<!-- ============ CONTENTS ============ -->
+<div class="section">
+  <h2>What's inside</h2>
+  <ol class="toc">
+    <li>What GitCraft does</li>
+    <li>Before you start</li>
+    <li>Installing GitCraft</li>
+    <li>A tour of the main window</li>
+    <li>Adding a project</li>
+    <li>Filling in a project's details</li>
+    <li>Making a GitHub token</li>
+    <li>Testing the connection</li>
+    <li>Pulling and pushing</li>
+    <li>Branches and merging</li>
+    <li>Best practice: the branch workflow</li>
+    <li>When something goes wrong</li>
+    <li>Your files are safe</li>
+    <li>Removing GitCraft</li>
+  </ol>
+
+  <h3>1. What GitCraft does</h3>
+  <p>GitCraft keeps a folder on your PC in step with a project (a <em>repository</em>) on GitHub. You can:</p>
+  <ul>
+    <li><strong>Pull</strong>: download the latest files from GitHub into your folder.</li>
+    <li><strong>Push</strong>: upload the changes you made in your folder to GitHub.</li>
+    <li><strong>Clone</strong>: copy a GitHub project into a new folder on your PC in one step.</li>
+    <li><strong>Branch and Merge</strong>: work on changes separately, then bring them together.</li>
+  </ul>
+  <p>Your projects are listed on the left by name. Click one to see and edit its details on the right.</p>
+
+  <h3>2. Before you start</h3>
+  <table>
+    <tr><th>You need</th><th>Why</th><th>Where to get it</th></tr>
+    <tr><td>Git for Windows</td><td>GitCraft uses Git to do the actual downloading and uploading.</td><td>git-scm.com (the standard options are fine)</td></tr>
+    <tr><td>A GitHub account</td><td>To own or access projects on GitHub.</td><td>github.com</td></tr>
+    <tr><td>A personal access token</td><td>Needed to <em>push</em>, and to pull <em>private</em> projects. Not needed to pull public ones.</td><td>See section 7. It takes about two minutes.</td></tr>
+  </table>
+  <div class="tip"><strong>Tip:</strong> if Git is missing, <span class="btn b-test">Test connection</span> will tell you and point you to the download.</div>
+</div>
+
+<!-- ============ INSTALL ============ -->
+<div class="section">
+  <h2>3. Installing GitCraft</h2>
+  <p>Double-click <strong>GitCraft-Setup.exe</strong>. It installs just for you, so no administrator password is needed.</p>
+  <div class="two">
+    <figure><img src="images/setup-welcome.png"><figcaption>Welcome: click Next.</figcaption></figure>
+    <figure><img src="images/setup-location.png"><figcaption>Choose where to install it. The suggested folder is fine.</figcaption></figure>
+  </div>
+  <div class="two">
+    <figure><img src="images/setup-options.png"><figcaption>Pick the extras: Start menu, desktop icon, open when Windows starts.</figcaption></figure>
+    <figure><img src="images/setup-done.png"><figcaption>Done. Leave "Open GitCraft now" ticked and click Finish.</figcaption></figure>
+  </div>
+  <div class="tip"><strong>This guide comes with GitCraft.</strong> Setup installs it alongside the program and adds <em>GitCraft How-To Guide</em> to the Start menu.
+  You can also open it from inside GitCraft with the <strong>?&nbsp;&nbsp;How-to guide</strong> button or the F1 key, or tick <em>Open the how-to guide</em> on Setup's last page.</div>
+  <div class="note"><strong>Updating:</strong> run a newer GitCraft-Setup.exe the same way. Your projects and settings are kept.
+  If an older copy named "GitHub EZ Connect" is installed, Setup removes it and GitCraft brings over its saved projects automatically.</div>
+</div>
+
+<!-- ============ TOUR ============ -->
+<div class="section">
+  <h2>4. A tour of the main window</h2>
+  <figure><img src="images/main.png"><figcaption>The main window with a project selected.</figcaption></figure>
+  <ol class="tour">
+    <li><strong>Project list (left).</strong> Every project you've added, shown by name with its GitHub address underneath.
+        The dot shows how the last action went: <span style="color:#23863a">●</span> worked, <span style="color:#d23b3b">●</span> had a problem, <span style="color:#888">●</span> not set up yet.</li>
+    <li><strong>The <span class="btn b-add">+</span> button.</strong> Adds a new project.</li>
+    <li><strong>Action buttons (top right).</strong>
+        <span class="btn b-test">Test connection</span> <span class="btn b-pull">Pull from GitHub</span> <span class="btn b-push">Push to GitHub</span> <span class="btn b-branch">Branch</span> <span class="btn b-merge">Merge</span></li>
+    <li><strong>Shortcuts.</strong> <em>Open folder</em> opens the project's folder in File Explorer, <em>Open on GitHub</em> opens the project's page in your browser,
+        and <em>Remove from app</em> takes it off the list. Your files are not deleted.</li>
+    <li><strong>Setup fields (middle).</strong> The details for this project. Fields marked <span class="req">*</span> are required. Everything saves automatically.</li>
+    <li><strong>Connection check and Last activity (right).</strong> A ✓ for each thing that's ready, and the result of the last pull or push.</li>
+    <li><strong>Activity (bottom).</strong> What Git is doing, step by step. Useful if something goes wrong. <em>Clear</em> empties it.</li>
+    <li><strong>How-to guide (bottom left).</strong> Press <strong>?&nbsp;&nbsp;How-to guide</strong>, or the <strong>F1</strong> key, at any time to open this guide.</li>
+  </ol>
+</div>
+
+<!-- ============ ADD ============ -->
+<div class="section">
+  <h2>5. Adding a project</h2>
+  <figure class="small"><img src="images/empty.png"><figcaption>The first time you open GitCraft, the list is empty. Press <strong>+</strong> or <strong>Add a project</strong>.</figcaption></figure>
+  <figure><img src="images/add.png"><figcaption>Choose how to start.</figcaption></figure>
+  <table>
+    <tr><th>Choose</th><th>When</th></tr>
+    <tr><td>Clone from GitHub</td><td>The project is already on GitHub and you want a copy on this PC. This is the quickest way.</td></tr>
+    <tr><td>New project</td><td>You want to link a folder yourself: an empty folder, or one that already has your files in it (to upload them to GitHub).</td></tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3 style="margin-top:0">Option A: Clone from GitHub</h3>
+  <figure><img src="images/clone.png"><figcaption>Paste the address, pick where to save it, then press Clone project.</figcaption></figure>
+  <ol>
+    <li>On GitHub, open the project, press the green <strong>Code</strong> button and copy the address. You can also type it as <em>owner/project</em>.</li>
+    <li>Paste it into <strong>GitHub address</strong>. A green line confirms the owner and project name.</li>
+    <li>Under <strong>Save into</strong>, press <strong>Browse…</strong> to choose a parent folder. GitCraft shows the exact folder it will create.</li>
+    <li>For a private project, paste your token (section 7). It's optional for public projects.</li>
+    <li>Press <strong>Clone project</strong>. The project appears in the list, ready to use.</li>
+  </ol>
+
+  <div class="keep">
+  <h3>Option B: New project</h3>
+  <p>A new, empty project appears in the list as <em>"Not set up yet"</em>. Fill in the fields marked <span class="req">*</span>. Section 6 explains each one.</p>
+  <figure><img src="images/unset.png"><figcaption>A new project waiting for its details. "required" shows next to anything still missing.</figcaption></figure>
+  </div>
+</div>
+
+<!-- ============ FIELDS ============ -->
+<div class="section">
+  <h2>6. Filling in a project's details</h2>
+  <table>
+    <tr><th>Field</th><th>What to enter</th></tr>
+    <tr><td>Project name <span class="req">*</span></td><td>Any name you like. It's how the project shows in the list and is only used in this app.</td></tr>
+    <tr><td>Repository address <span class="req">*</span></td><td>The project's GitHub address, e.g. <em>https://github.com/owner/project</em>, or simply <em>owner/project</em>. Copy it from the green <strong>Code</strong> button on GitHub. No project yet? Use <em>Create one on GitHub</em>.</td></tr>
+    <tr><td>Branch <span class="req">*</span></td><td>Which line of work to pull and push. Almost always <strong>main</strong> (older projects use <strong>master</strong>).</td></tr>
+    <tr><td>Local folder <span class="req">*</span></td><td>The folder on this PC where the files live. Press <strong>Browse…</strong> to pick it. It can be empty (Pull fills it) or already hold your files (Push uploads them).</td></tr>
+    <tr><td>GitHub username</td><td>Your GitHub login name. Used together with the token.</td></tr>
+    <tr><td>Personal access token</td><td>Needed to push, and to pull private projects. It's stored safely in Windows Credential Manager, never in a plain file. <em>Show</em> reveals it.</td></tr>
+    <tr><td>Your name / Your email</td><td>Shown on GitHub next to each change you push. Leave blank to use Git's own settings on this PC.</td></tr>
+    <tr><td>Change note</td><td>A short note saved with each push, e.g. "Fixed the menu". If blank, "Update from GitCraft" is used.</td></tr>
+  </table>
+  <figure><img src="images/folder.png"><figcaption>"On this PC" and "Sign in". The green line under the folder shows it's linked and ready.</figcaption></figure>
+</div>
+
+<div class="section">
+  <figure style="margin-top:0"><img src="images/commit.png"><figcaption>Commit details: your name, email and the note sent with each push.</figcaption></figure>
+
+  <h2 style="margin-top:14pt">7. Making a GitHub token</h2>
+  <p>A token is like a password made just for GitCraft. You can limit it to certain projects and cancel it any time on GitHub.</p>
+  <ol>
+    <li>In the <strong>Sign in</strong> section, click <strong>Create a token on GitHub</strong> (sign in if asked).</li>
+    <li>Give it a name like <em>GitCraft</em> and pick an expiry date.</li>
+    <li>Under <strong>Repository access</strong>, choose this project (or <em>All repositories</em>).</li>
+    <li>Under <strong>Permissions → Contents</strong>, choose <strong>Read and write</strong>.</li>
+    <li>Press <strong>Generate</strong>, copy the token and paste it into <strong>Personal access token</strong>.</li>
+  </ol>
+  <div class="warn"><strong>Keep it private.</strong> Anyone with your token can change your projects. If it leaks, delete it on GitHub and make a new one.
+  The same steps are in the app under <em>"How do I make a token?"</em>.</div>
+</div>
+
+<!-- ============ TEST ============ -->
+<div class="section">
+  <h2>8. Testing the connection</h2>
+  <p>Press <span class="btn b-test">Test connection</span> after filling in the details. GitCraft checks each step and shows a ✓ or ✗ next to it:</p>
+  <table>
+    <tr><th>Check</th><th>What it means</th></tr>
+    <tr><td>Git on this PC</td><td>Git for Windows is installed.</td></tr>
+    <tr><td>Repository address</td><td>The address is written correctly.</td></tr>
+    <tr><td>Sign-in</td><td>Your token works and which GitHub user it belongs to.</td></tr>
+    <tr><td>Project on GitHub</td><td>The project exists, whether it's private, and whether you're allowed to push.</td></tr>
+    <tr><td>Git access</td><td>Git itself can reach the project.</td></tr>
+    <tr><td>Branch</td><td>The branch you entered exists on GitHub.</td></tr>
+    <tr><td>Folder on this PC</td><td>The folder is ready: empty, holding files, or already linked.</td></tr>
+  </table>
+  <p>When everything passes, a green bar reads <strong>"Connection OK — ready to pull and push"</strong>.</p>
+  <figure><img src="images/main.png"><figcaption>All checks passed (right) and the green bar at the top.</figcaption></figure>
+</div>
+
+<!-- ============ PULL / PUSH ============ -->
+<div class="section">
+  <h2>9. Pulling and pushing</h2>
+  <h3><span class="btn b-pull">Pull from GitHub</span>: download</h3>
+  <ul>
+    <li><strong>Empty or new folder:</strong> downloads the whole project into it.</li>
+    <li><strong>Already linked folder:</strong> brings in any new changes from GitHub. "Already up to date" means there was nothing new.</li>
+    <li><strong>Folder with files but not linked yet:</strong> links it to GitHub, then pulls.</li>
+  </ul>
+  <h3><span class="btn b-push">Push to GitHub</span>: upload</h3>
+  <p>Push saves everything you changed in the folder (new, edited and deleted files) as one change with your <em>Change note</em>, then sends it to GitHub on your branch.
+     If the folder has files but isn't linked yet, the first push links it.</p>
+  <div class="tip"><strong>A good everyday routine</strong>
+    <ol style="margin-bottom:0">
+      <li><strong>Pull</strong> before you start working, to get the latest.</li>
+      <li>Work on your files in the folder as normal.</li>
+      <li>Type a short <strong>Change note</strong> describing what you did.</li>
+      <li><strong>Push</strong> when you're done.</li>
+    </ol>
+    For anything bigger than a quick fix, work on a branch instead. See <strong>section 11</strong>.
+  </div>
+  <div class="note">Every step is written to <strong>Activity</strong> at the bottom of the window, so you can always see exactly what happened.</div>
+</div>
+
+<!-- ============ BRANCH / MERGE ============ -->
+<div class="section">
+  <h2>10. Branches and merging</h2>
+  <p>A <strong>branch</strong> is a separate copy of your project's line of work. You can try changes there without touching <em>main</em>.</p>
+  <figure><img src="images/branch.png"><figcaption>Branch: see which branch you're on, switch, or create a new one.</figcaption></figure>
+  <ul>
+    <li><strong>Switch</strong> changes your folder to show that branch's files. Push your changes first so nothing gets in the way.</li>
+    <li><strong>Create</strong> makes a new branch as a copy of the current one and switches to it. Push to put it on GitHub.</li>
+    <li>Branches marked "only on GitHub" can be switched to as well. GitCraft downloads them for you.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <figure style="margin-top:0"><img src="images/merge.png"><figcaption>Merge: bring the changes from another branch into the one you're on.</figcaption></figure>
+  <ol>
+    <li>Switch to the branch that should <em>receive</em> the changes (usually <strong>main</strong>).</li>
+    <li>Open <span class="btn b-merge">Merge</span> and choose which branch to <strong>bring the changes from</strong>.</li>
+    <li>Press <strong>Merge now</strong>. GitCraft gets the latest from GitHub first.</li>
+    <li>Press <span class="btn b-push">Push to GitHub</span> to send the merged result.</li>
+  </ol>
+  <div class="warn"><strong>If the same lines changed on both branches,</strong> Git marks those spots in the files with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> lines.
+    Open the folder, keep the version you want in each marked spot, then push. Or open Merge and press <strong>Undo merge</strong> to go back.</div>
+</div>
+
+<!-- ============ BEST PRACTICE ============ -->
+<div class="section">
+  <h2>11. Best practice: the branch workflow</h2>
+  <p>This is the standard way most teams work with Git. <strong>main</strong> always holds the finished, working version.
+     Every new piece of work happens on its own branch and only joins <strong>main</strong> once it's ready.
+     If something goes wrong on the branch, main is never affected.</p>
+
+  <figure class="keep" style="margin:10pt 0 6pt">
+    <svg viewBox="0 0 700 190" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <rect x="0" y="0" width="700" height="190" rx="10" fill="#f6f8fa" stroke="#dde1e8"/>
+      <!-- lanes -->
+      <text x="16" y="56" font-size="13" font-weight="700" fill="#2f6fe0">main</text>
+      <text x="16" y="136" font-size="13" font-weight="700" fill="#7a45d6">new-menu</text>
+      <line x1="90" y1="52" x2="680" y2="52" stroke="#2f6fe0" stroke-width="4" stroke-linecap="round"/>
+      <path d="M150 52 C 185 52, 185 132, 220 132 L 470 132 C 505 132, 505 52, 540 52" fill="none" stroke="#7a45d6" stroke-width="4"/>
+      <!-- loop 3-4 -->
+      <path d="M262 150 C 262 178, 420 178, 420 150" fill="none" stroke="#a66a00" stroke-width="2" stroke-dasharray="5 4"/>
+      <polygon points="262,150 257,160 267,160" fill="#a66a00"/>
+      <text x="341" y="186" font-size="10.5" fill="#a66a00" text-anchor="middle">repeat 3 and 4 until the branch is right</text>
+      <!-- dots + labels -->
+      <g font-size="10.5" fill="#1d2330" text-anchor="middle">
+        <circle cx="110" cy="52" r="11" fill="#2f6fe0"/><text x="110" y="56" fill="#fff" font-weight="700">1</text>
+        <text x="110" y="30">Pull main</text>
+        <circle cx="210" cy="132" r="11" fill="#7a45d6"/><text x="210" y="136" fill="#fff" font-weight="700">2</text>
+        <text x="205" y="160">Create branch</text>
+        <circle cx="290" cy="132" r="11" fill="#7a45d6"/><text x="290" y="136" fill="#fff" font-weight="700">3</text>
+        <text x="290" y="110">Change</text>
+        <circle cx="350" cy="132" r="11" fill="#23863a"/><text x="350" y="136" fill="#fff" font-weight="700">4</text>
+        <text x="350" y="110">Push</text>
+        <circle cx="410" cy="132" r="7" fill="#7a45d6" opacity=".55"/>
+        <circle cx="440" cy="132" r="7" fill="#23863a" opacity=".55"/>
+        <circle cx="500" cy="52" r="11" fill="#2f6fe0"/><text x="500" y="56" fill="#fff" font-weight="700">5</text>
+        <text x="490" y="30">Switch to main</text>
+        <circle cx="560" cy="52" r="11" fill="#a66a00"/><text x="560" y="56" fill="#fff" font-weight="700">6</text>
+        <text x="570" y="30">Merge</text>
+        <circle cx="630" cy="52" r="11" fill="#23863a"/><text x="630" y="56" fill="#fff" font-weight="700">7</text>
+        <text x="630" y="30">Push main</text>
+      </g>
+    </svg>
+    <figcaption>The work leaves main on its own branch (2–4) and comes back only when it's ready (5–7).</figcaption>
+  </figure>
+
+  <table class="steps">
+    <tr><th>Step</th><th>What to do in GitCraft</th><th>Why</th></tr>
+    <tr><td>1. Pull the latest main</td>
+        <td>Check that the project shows <em>branch main</em> under its name (if not, open <span class="btn b-branch">Branch</span> and press <strong>Switch</strong> next to main).
+            Then press <span class="btn b-pull">Pull from GitHub</span>.</td>
+        <td>Your new branch starts from the newest version, so it won't clash with work others have already finished.</td></tr>
+    <tr><td>2. Create a branch</td>
+        <td>Open <span class="btn b-branch">Branch</span>, type a name under <strong>Create a new branch</strong> (e.g. <em>new-menu</em> or <em>fix/login-button</em>) and press <strong>Create</strong>.
+            GitCraft switches to it, and the <strong>Branch</strong> field changes to the new name.</td>
+        <td>Your changes stay separate from main until you decide they're ready.</td></tr>
+    <tr><td>3. Make your changes</td>
+        <td>Press <strong>Open folder</strong> and edit your files as usual. Type a short <strong>Change note</strong> describing what you did.</td>
+        <td>A clear note makes it easy to see later what each change was for.</td></tr>
+    <tr><td>4. Push your branch</td>
+        <td>Press <span class="btn b-push">Push to GitHub</span>. Your changes go to <em>your branch</em> on GitHub. main isn't touched.</td>
+        <td>Each push is a backup and a save point you can go back to.</td></tr>
+    <tr><td colspan="3" style="background:#fdf3e4;font-weight:600;white-space:normal">↻ Repeat steps 3 and 4 as often as you like until you're happy with the branch.</td></tr>
+    <tr><td>5. Switch to main</td>
+        <td>Open <span class="btn b-branch">Branch</span> and press <strong>Switch</strong> next to <em>main</em>. The project shows <em>branch main</em> again.</td>
+        <td>A merge always brings changes <em>into</em> the branch you're on.</td></tr>
+    <tr><td>6. Merge the branch into main</td>
+        <td>Open <span class="btn b-merge">Merge</span>, choose your branch under <strong>Bring the changes from</strong>, and press <strong>Merge now</strong>.
+            GitCraft gets the latest main from GitHub first.</td>
+        <td>main now holds your finished work as well as everyone else's.</td></tr>
+    <tr><td>7. Push main</td>
+        <td>Press <span class="btn b-push">Push to GitHub</span>.</td>
+        <td>The merged result is now on GitHub for everyone.</td></tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3 style="margin-top:0">What it looks like</h3>
+  <figure><img src="images/onbranch-top.png"><figcaption>After steps 2–4: the project shows <em>branch new-menu</em> under its name, and the push went to that branch on GitHub.</figcaption></figure>
+  <figure><img src="images/merged-top.png"><figcaption>After steps 5–6: back on <em>branch main</em> with the work merged in. Step 7 is pressing Push to GitHub.</figcaption></figure>
+
+  <h3>Good habits</h3>
+  <ul>
+    <li><strong>One branch per task.</strong> A new feature, a fix or an experiment each get their own branch, with a name that says what it's for.</li>
+    <li><strong>Keep branches short.</strong> Merge when the task is done rather than letting a branch run for weeks. Shorter branches mean fewer clashes.</li>
+    <li><strong>Push often.</strong> Small, frequent pushes with clear change notes are easier to follow and safer than one big push at the end.</li>
+    <li><strong>Don't work directly on main.</strong> If you notice the project shows <em>branch main</em> before you start editing, create a branch first.</li>
+    <li><strong>Push before switching.</strong> GitCraft won't switch branches while you have unpushed changes. It asks you to push them first, so nothing gets lost.</li>
+    <li><strong>After merging,</strong> the finished branch can stay or be deleted. To tidy up, delete it on the project's <em>Branches</em> page on GitHub (<strong>Open on GitHub</strong>).</li>
+  </ul>
+
+  <div class="note"><strong>Working in a team?</strong> Many teams replace steps 5–7 with a <em>pull request</em> on GitHub. After step 4, press
+    <strong>Open on GitHub</strong> and choose <em>Compare &amp; pull request</em>, so a teammate can review the branch before it's merged into main.
+    Afterwards, pull main in GitCraft to get the merged result.</div>
+  <div class="warn"><strong>If the merge reports files changed on both branches,</strong> see the box at the end of section 10 for how to fix them, or press <strong>Undo merge</strong>.</div>
+</div>
+
+<!-- ============ PROBLEMS ============ -->
+<div class="section">
+  <h2>12. When something goes wrong</h2>
+  <p>A red bar explains the problem in plain words, the project's dot turns red, and the Activity panel shows the details.</p>
+  <figure class="mid"><img src="images/problem.png"><figcaption>Example: GitHub has newer changes, so GitCraft asks you to pull before pushing.</figcaption></figure>
+  <table>
+    <tr><th>Message</th><th>What to do</th></tr>
+    <tr><td>GitHub has changes you don't have yet</td><td>Press Pull, then Push again.</td></tr>
+    <tr><td>GitHub needs you to sign in</td><td>Enter your GitHub username and a personal access token (section 7).</td></tr>
+    <tr><td>…isn't allowed to push</td><td>Your token can read but not write. Edit it on GitHub: <em>Contents → Read and write</em>.</td></tr>
+    <tr><td>GitHub couldn't find this project</td><td>Check the address. For a private project, add a token that can see it.</td></tr>
+    <tr><td>Can't reach GitHub</td><td>Check your internet connection.</td></tr>
+    <tr><td>Files would be overwritten</td><td>Push your changes first (or move those files), then pull again.</td></tr>
+    <tr><td>Files changed on this PC and on GitHub</td><td>Open the folder, fix the marked files, then push.</td></tr>
+    <tr><td>Git needs your name and email</td><td>Fill in Your name and Your email under Commit details.</td></tr>
+    <tr><td>Branch isn't on GitHub yet</td><td>Push first to create it.</td></tr>
+  </table>
+</div>
+
+<!-- ============ SAFE / UNINSTALL ============ -->
+<div class="section">
+  <h2>13. Your files are safe</h2>
+  <ul>
+    <li>Project files stay in the folder you chose. <strong>Removing a project from GitCraft never deletes your files</strong>, and never changes anything on GitHub.</li>
+    <li>GitCraft's own list of projects is saved on this PC automatically. <em>Open the app's data folder</em> (bottom left) shows where it is.</li>
+    <li>Tokens are kept in <strong>Windows Credential Manager</strong>, not in a file.</li>
+  </ul>
+
+  <h2 style="margin-top:18pt">14. Removing GitCraft</h2>
+  <p>Open <strong>Settings → Apps → Installed apps</strong>, find <strong>GitCraft</strong>, and choose <strong>Uninstall</strong>.
+     This removes the program, this how-to guide, its shortcuts and its start-up entry. You can also choose to remove its saved settings and tokens.
+     <strong>Your project folders are never touched.</strong></p>
+
+  <div class="tip" style="margin-top:18pt"><strong>Quick reference</strong><br>
+    <strong>?&nbsp;&nbsp;How-to guide</strong> or <strong>F1</strong> open this guide ·
+    <span class="btn b-add">+</span> add a project ·
+    <span class="btn b-test">Test connection</span> check everything ·
+    <span class="btn b-pull">Pull from GitHub</span> download ·
+    <span class="btn b-push">Push to GitHub</span> upload ·
+    <span class="btn b-branch">Branch</span> separate line of work ·
+    <span class="btn b-merge">Merge</span> combine branches<br>
+    <strong>Best practice:</strong> Pull main → Create branch → Change → Push (repeat) → Switch to main → Merge → Push main
+  </div>
+</div>
+
+</body>
+</html>

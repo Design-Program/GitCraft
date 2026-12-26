@@ -45,6 +45,8 @@ enum Action {
     Browse,
     OpenFolder(String),
     OpenUrl(String),
+    /// Open the how-to guide PDF (Help button, F1).
+    OpenGuide,
 }
 
 enum AddDialog {
@@ -96,6 +98,8 @@ pub struct GitCraftApp {
     branch_dialog: Option<BranchDialog>,
     branches: Option<(String, git::BranchInfo)>,
     branch_error: Option<String>,
+    /// Picture-only: scroll the settings down this far (for the how-to guide).
+    preview_scroll: Option<f32>,
 }
 
 impl GitCraftApp {
@@ -127,7 +131,17 @@ impl GitCraftApp {
             branch_dialog: None,
             branches: None,
             branch_error: None,
+            preview_scroll: None,
         };
+        let preview = if demo { std::env::var("GITCRAFT_PREVIEW").unwrap_or_default() } else { String::new() };
+        if preview == "empty" {
+            app.store.projects.clear();
+            app.store.selected = None;
+        }
+        if preview == "unset" || preview == "problem" {
+            let i = if preview == "unset" { 3 } else { 2 };
+            app.store.selected = app.store.projects.get(i).map(|p| p.id.clone());
+        }
         app.selected = app
             .store
             .selected
@@ -135,8 +149,85 @@ impl GitCraftApp {
             .and_then(|id| app.store.projects.iter().position(|p| &p.id == id))
             .or(if app.store.projects.is_empty() { None } else { Some(0) });
         app.load_token();
-        if demo {
+        if demo && preview == "empty" {
+            app.log(LogKind::Info, "Welcome! Pick a project on the left, or press + to add one.");
+        } else if demo && (preview == "unset" || preview == "problem") {
             app.fill_demo_activity();
+            app.checks.clear();
+            app.checks_for = app.current_id();
+            if preview == "unset" {
+                app.banner = None;
+                app.log.clear();
+                app.log(LogKind::Info, "Fill in the fields marked * and press Test connection.");
+            } else {
+                let c = |l: &str, s: Option<bool>, d: &str| Check { label: l.into(), state: s, detail: d.into() };
+                app.checks = vec![
+                    c("Git on this PC", Some(true), "git version 2.47.1.windows.1"),
+                    c("Repository address", Some(true), "sample-user / game-jam on github.com"),
+                    c("Sign-in", Some(true), "Token works — signed in as sample-user"),
+                    c("Project on GitHub", Some(true), "Public project · main branch 'main' · you can push"),
+                    c("Folder on this PC", Some(true), "Linked to this GitHub project — ready"),
+                ];
+                app.log.clear();
+                app.log(LogKind::Info, "── Pushing to GitHub · Game Jam 2026 ──");
+                app.log(LogKind::Cmd, "git push origin main");
+                app.log(LogKind::Out, "! [rejected]        main -> main (fetch first)");
+                app.log(LogKind::Bad, "GitHub has changes you don't have yet. Pull first, then push again.");
+                app.banner = Some((false, "GitHub has changes you don't have yet. Pull first, then push again.".into()));
+            }
+        } else if demo {
+            if let Some(rest) = preview.strip_prefix("scroll") {
+                app.preview_scroll = Some(rest.trim_start_matches(':').parse().unwrap_or(560.0));
+            }
+            app.fill_demo_activity();
+            // Picture-only: the best-practice workflow in the how-to guide.
+            if preview == "onbranch" || preview == "merged" {
+                let on_branch = preview == "onbranch";
+                let branch = if on_branch { "new-menu" } else { "main" };
+                if let Some(i) = app.selected {
+                    app.store.projects[i].branch = branch.into();
+                    app.store.projects[i].last_message = if on_branch {
+                        "Pushed your changes to GitHub (new-menu)".into()
+                    } else {
+                        "Merged 'new-menu' into 'main'. Press Push to send it to GitHub.".into()
+                    };
+                }
+                if let Some((_, info)) = app.branches.as_mut() {
+                    info.current = branch.into();
+                }
+                for c in app.checks.iter_mut().filter(|c| c.label == "Branch") {
+                    c.detail = format!("'{branch}' found on GitHub");
+                }
+                app.log.clear();
+                let lines: Vec<(LogKind, &str)> = if on_branch {
+                    vec![
+                        (LogKind::Cmd, "git checkout -b new-menu"),
+                        (LogKind::Good, "Created branch 'new-menu' from 'main' and switched to it. Push to put it on GitHub."),
+                        (LogKind::Info, "── Pushing to GitHub · Portfolio Website ──"),
+                        (LogKind::Cmd, "git commit -m \"Added the new menu\""),
+                        (LogKind::Cmd, "git push -u origin HEAD:refs/heads/new-menu"),
+                        (LogKind::Good, "Pushed your changes to GitHub (new-menu)"),
+                    ]
+                } else {
+                    vec![
+                        (LogKind::Good, "Switched to branch 'main' — your folder now shows its files"),
+                        (LogKind::Info, "First getting the latest 'main' from GitHub"),
+                        (LogKind::Cmd, "git merge --no-edit origin/new-menu"),
+                        (LogKind::Good, "Merged 'new-menu' into 'main'. Press Push to send it to GitHub."),
+                    ]
+                };
+                for (k, l) in lines {
+                    app.log(k, l);
+                }
+                app.banner = Some((
+                    true,
+                    if on_branch {
+                        "Pushed your changes to GitHub (new-menu)".into()
+                    } else {
+                        "Merged 'new-menu' into 'main'. Press Push to send it to GitHub.".into()
+                    },
+                ));
+            }
             // Picture-only preview of a dialog (used to check how they look).
             let id = app.current_id().unwrap_or_default();
             app.branches = Some((
@@ -490,6 +581,18 @@ impl GitCraftApp {
                 }
             }
             Action::OpenUrl(url) => ctx.open_url(egui::OpenUrl::new_tab(url)),
+            Action::OpenGuide => {
+                if self.demo {
+                    return;
+                }
+                match crate::guide::open() {
+                    Ok(path) => self.log(LogKind::Info, format!("Opened the how-to guide: {}", path.display())),
+                    Err(e) => {
+                        self.log(LogKind::Bad, e.clone());
+                        self.banner = Some((false, e));
+                    }
+                }
+            }
         }
     }
 
@@ -527,7 +630,7 @@ impl GitCraftApp {
         });
         ui.add_space(6.0);
 
-        let list_height = (ui.available_height() - 48.0).max(60.0);
+        let list_height = (ui.available_height() - 92.0).max(60.0);
         egui::ScrollArea::vertical()
             .max_height(list_height)
             .auto_shrink([false, false])
@@ -600,6 +703,19 @@ impl GitCraftApp {
                 actions.push(Action::OpenFolder(dir.display().to_string()));
             }
             ui.label(RichText::new("Projects are saved on this PC automatically").size(11.5).color(WEAK));
+            ui.add_space(8.0);
+            let help = ui
+                .add(
+                    Button::new(RichText::new("?   How-to guide").size(14.0).color(TEXT))
+                        .fill(Color32::from_rgb(33, 38, 45))
+                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(55, 62, 71)))
+                        .corner_radius(CornerRadius::same(6))
+                        .min_size(Vec2::new(ui.available_width(), 34.0)),
+                )
+                .on_hover_text("Open the GitCraft how-to guide (PDF) · F1");
+            if help.clicked() {
+                actions.push(Action::OpenGuide);
+            }
         });
     }
 
@@ -635,6 +751,14 @@ impl GitCraftApp {
                 .clicked()
             {
                 actions.push(Action::Add);
+            }
+            ui.add_space(14.0);
+            if ui
+                .add(egui::Label::new(RichText::new("New to GitCraft? Read the how-to guide").color(LINK)).sense(Sense::click()))
+                .on_hover_cursor(CursorIcon::PointingHand)
+                .clicked()
+            {
+                actions.push(Action::OpenGuide);
             }
         });
     }
@@ -762,7 +886,11 @@ impl GitCraftApp {
         let mut show_token = self.show_token;
         let mut token = std::mem::take(&mut self.token_input);
 
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        let mut scroll = egui::ScrollArea::vertical().auto_shrink([false, false]);
+        if let Some(y) = self.preview_scroll {
+            scroll = scroll.vertical_scroll_offset(y);
+        }
+        scroll.show(ui, |ui| {
             let total = ui.available_width();
             let wide = total > 860.0;
             let left_w = if wide { (total * 0.6).floor() - 8.0 } else { total };
@@ -1511,6 +1639,9 @@ impl eframe::App for GitCraftApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll();
         let mut actions = Vec::new();
+        if ctx.input(|i| i.key_pressed(egui::Key::F1)) {
+            actions.push(Action::OpenGuide);
+        }
 
         egui::SidePanel::left("projects")
             .resizable(true)
@@ -1740,6 +1871,7 @@ fn ago(t: u64) -> String {
         0..=59 => "just now".into(),
         60..=3599 => format!("{} min ago", d / 60),
         3600..=86399 => format!("{} h ago", d / 3600),
+        86400..=172799 => "1 day ago".into(),
         _ => format!("{} days ago", d / 86400),
     }
 }
